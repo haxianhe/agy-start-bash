@@ -4,7 +4,15 @@ set -euo pipefail
 
 proxy_host="${AGY_PROXY_HOST:-127.0.0.1}"
 proxy_port="${AGY_PROXY_PORT:-7897}"
-agy_binary="/opt/homebrew/bin/agy"
+if [[ -n "${AGY_BINARY:-}" ]]; then
+  agy_binary="$AGY_BINARY"
+elif [[ -x /opt/homebrew/bin/agy ]]; then
+  agy_binary="/opt/homebrew/bin/agy"
+elif [[ -x /usr/local/bin/agy ]]; then
+  agy_binary="/usr/local/bin/agy"
+else
+  agy_binary="/opt/homebrew/bin/agy"
+fi
 
 if [[ ! "$proxy_port" =~ ^[0-9]+$ ]] || (( ${#proxy_port} > 5 )) || (( 10#$proxy_port < 1 || 10#$proxy_port > 65535 )); then
   printf 'AGY_PROXY_PORT 必须是 1–65535 的端口号。\n' >&2
